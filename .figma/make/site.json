@@ -1,0 +1,12 @@
+{
+  "title": "Connecta — Web Messenger",
+  "description": "Enables seamless real-time messaging and multimedia sharing to connect users instantly and enhance communication across devices.",
+  "language": "en",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
