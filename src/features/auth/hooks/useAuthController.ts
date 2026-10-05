@@ -1,87 +1,69 @@
 import { useState } from "react";
+import { loginAccount, registerAccount, type AuthResponse, type BackendUser } from "../api/authApi";
 import type { LoginData, RegistrationData, User } from "../types/user";
+import { resolveApiUrl } from "@/shared/api/client";
 
-type StoredAccount = User & {
-  passwordHash: string;
+const SESSION_KEY = "connecta-session";
+
+type StoredSession = {
+  accessToken: string;
+  user: User;
 };
 
-const ACCOUNTS_KEY = "connecta-demo-accounts";
-const SESSION_KEY = "connecta-demo-session";
-
-function readJson<T>(key: string, fallback: T): T {
+function readSession(): StoredSession | null {
   try {
-    const value = localStorage.getItem(key);
-    return value ? (JSON.parse(value) as T) : fallback;
+    const value = localStorage.getItem(SESSION_KEY);
+    return value ? (JSON.parse(value) as StoredSession) : null;
   } catch {
-    return fallback;
+    return null;
   }
 }
 
-async function hashPassword(password: string) {
-  const bytes = new TextEncoder().encode(password);
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(hash))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
+function toUser(user: BackendUser): User {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    profilePhoto: resolveApiUrl(user.profileImageUrl),
+  };
 }
 
-function normalizePhone(phone: string) {
-  return phone.replace(/\D/g, "");
+function persistSession(session: AuthResponse) {
+  const stored: StoredSession = {
+    accessToken: session.accessToken,
+    user: toUser(session.user),
+  };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(stored));
+  return stored;
 }
 
 export function useAuthController() {
-  const [user, setUser] = useState<User | null>(() =>
-    readJson<User | null>(SESSION_KEY, null),
-  );
+  const [session, setSession] = useState<StoredSession | null>(() => readSession());
 
   async function register(data: RegistrationData) {
-    const accounts = readJson<StoredAccount[]>(ACCOUNTS_KEY, []);
-    const normalizedEmail = data.email.trim().toLowerCase();
-
-    if (accounts.some((account) => account.email === normalizedEmail)) {
-      throw new Error("An account with this email already exists.");
-    }
-
-    const account: StoredAccount = {
-      id: crypto.randomUUID(),
-      name: data.name.trim(),
-      phone: data.phone.trim(),
-      email: normalizedEmail,
-      profilePhoto: data.profilePhoto,
-      passwordHash: await hashPassword(data.password),
-    };
-
-    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...accounts, account]));
-    const { passwordHash: _, ...safeUser } = account;
-    localStorage.setItem(SESSION_KEY, JSON.stringify(safeUser));
-    setUser(safeUser);
+    await registerAccount(data);
+    const nextSession = persistSession(
+      await loginAccount({ identifier: data.email, password: data.password }),
+    );
+    setSession(nextSession);
   }
 
   async function login(data: LoginData) {
-    const accounts = readJson<StoredAccount[]>(ACCOUNTS_KEY, []);
-    const normalizedIdentifier = data.identifier.trim().toLowerCase();
-    const normalizedPhone = normalizePhone(data.identifier);
-    const passwordHash = await hashPassword(data.password);
-    const account = accounts.find(
-      (candidate) =>
-        (candidate.email === normalizedIdentifier ||
-          normalizePhone(candidate.phone) === normalizedPhone) &&
-        candidate.passwordHash === passwordHash,
-    );
-
-    if (!account) {
-      throw new Error("Incorrect email, phone number, or password.");
-    }
-
-    const { passwordHash: _, ...safeUser } = account;
-    localStorage.setItem(SESSION_KEY, JSON.stringify(safeUser));
-    setUser(safeUser);
+    const nextSession = persistSession(await loginAccount(data));
+    setSession(nextSession);
   }
 
   function logout() {
     localStorage.removeItem(SESSION_KEY);
-    setUser(null);
+    setSession(null);
   }
 
-  return { user, login, logout, register };
+  return {
+    user: session?.user ?? null,
+    accessToken: session?.accessToken ?? null,
+    login,
+    logout,
+    register,
+  };
 }

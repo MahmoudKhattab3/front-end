@@ -6,8 +6,12 @@ export type User = {
   profilePhoto?: string;
 };
 
-export type RegistrationData = Omit<User, "id"> & {
+export type RegistrationData = {
+  name: string;
+  phone: string;
+  email: string;
   password: string;
+  photo?: File;
 };
 
 export type LoginData = {

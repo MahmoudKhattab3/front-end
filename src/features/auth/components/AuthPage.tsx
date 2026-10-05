@@ -15,13 +15,17 @@ const emptyForm = {
   phone: "",
   email: "",
   password: "",
-  profilePhoto: "",
 };
+
+const PHONE_PATTERN = /^\+[1-9][0-9\s-]{6,14}$/;
+const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
   const [mode, setMode] = useState<Mode>("login");
   const [loginMethod, setLoginMethod] = useState<LoginMethod>("email");
   const [form, setForm] = useState(emptyForm);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -34,6 +38,8 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
   function changeMode(nextMode: Mode) {
     setMode(nextMode);
     setForm(emptyForm);
+    setPhotoFile(null);
+    setPhotoPreview("");
     setError("");
   }
 
@@ -45,8 +51,8 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
   function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError("Please choose a valid image file.");
+    if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
+      setError("Profile photo must be a JPEG, PNG, or WEBP image.");
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
@@ -54,24 +60,52 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
       return;
     }
 
+    setPhotoFile(file);
+    setError("");
     const reader = new FileReader();
-    reader.onload = () => updateField("profilePhoto", String(reader.result));
+    reader.onload = () => setPhotoPreview(String(reader.result));
     reader.readAsDataURL(file);
+  }
+
+  function validateForm() {
+    if (mode === "register") {
+      if (form.name.trim().length < 2) {
+        return "Full name must be at least 2 characters.";
+      }
+      if (!PHONE_PATTERN.test(form.phone.trim())) {
+        return "Enter a valid international phone number, starting with +.";
+      }
+      if (!/[A-Za-z]/.test(form.password) || !/\d/.test(form.password)) {
+        return "Password must contain at least 8 characters, including a letter and a number.";
+      }
+    }
+
+    if (form.password.length < 8) {
+      return "Password must contain at least 8 characters.";
+    }
+
+    return "";
   }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    setError("");
-
-    if (form.password.length < 8) {
-      setError("Password must contain at least 8 characters.");
+    const validationError = validateForm();
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
+    setError("");
     setIsSubmitting(true);
     try {
       if (mode === "register") {
-        await onRegister(form);
+        await onRegister({
+          name: form.name,
+          phone: form.phone,
+          email: form.email,
+          password: form.password,
+          photo: photoFile ?? undefined,
+        });
       } else {
         await onLogin({ identifier: form.email, password: form.password });
       }
@@ -179,12 +213,12 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
               <>
                 <div className="flex items-center gap-4 rounded-[15px] border border-[#dfe7e5] bg-white p-3">
                   <button type="button" onClick={() => fileInputRef.current?.click()} className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[14px] bg-[#e6f1ee] text-[#176b5b]">
-                    {form.profilePhoto ? <img src={form.profilePhoto} alt="Profile preview" className="h-full w-full object-cover" /> : <Icon name="upload" size={19} />}
+                    {photoPreview ? <img src={photoPreview} alt="Profile preview" className="h-full w-full object-cover" /> : <Icon name="upload" size={19} />}
                   </button>
                   <div>
                     <p className="text-[11px] font-bold text-[#36534d]">Profile photo <span className="font-medium text-[#98a39f]">(optional)</span></p>
                     <button type="button" onClick={() => fileInputRef.current?.click()} className="mt-1 text-[10px] font-semibold text-[#1b8a74]">Choose an image · Max 2 MB</button>
-                    <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhoto} className="hidden" />
+                    <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhoto} className="hidden" />
                   </div>
                 </div>
                 <AuthField icon="users" label="Full name" type="text" placeholder="Your full name" value={form.name} onChange={(value) => updateField("name", value)} autoComplete="name" />
@@ -211,7 +245,7 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
           </form>
 
           <p className="mt-6 text-center text-[9px] leading-4 text-[#929d99]">
-            Demo mode: account data is stored only in this browser and is not suitable for real personal information.
+            Use a password with at least 8 characters, including a letter and a number.
           </p>
         </div>
       </section>
