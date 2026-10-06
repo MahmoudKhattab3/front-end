@@ -8,6 +8,7 @@ export type IconName =
   | "camera"
   | "chat"
   | "check"
+  | "close"
   | "dots"
   | "emoji"
   | "file"
@@ -33,6 +34,7 @@ const paths: Record<IconName, ReactNode> = {
   camera: <path d="M14.5 5 13 3h-2L9.5 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8" />,
   chat: <path d="M21 15a4 4 0 0 1-4 4H8l-5 2 1.5-4.5A7 7 0 0 1 3 12V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />,
   check: <path d="m5 12 4 4L19 6M12 16l2 2 6-7" />,
+  close: <path d="M18 6 6 18M6 6l12 12" />,
   dots: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
   emoji: <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" />,
   file: <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 14h8M8 18h5" />,

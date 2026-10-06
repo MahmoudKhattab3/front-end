@@ -1,9 +1,9 @@
 export type Chat = {
-  id: number;
+  id: string;
   name: string;
   message: string;
   time: string;
-  avatar?: string;
+  avatar?: string | null;
   initials?: string;
   avatarColor?: string;
   unread?: number;
@@ -14,7 +14,7 @@ export type Chat = {
 
 export type OutgoingMessage = {
   id: string;
-  chatId: number;
+  chatId: string;
   text: string;
   sentAt: string;
 };

@@ -39,10 +39,25 @@ function formatErrorMessage(payload: unknown, fallback: string) {
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 12000);
+  
+  const headers = new Headers(init?.headers);
+  try {
+    const sessionStr = localStorage.getItem("connecta-session");
+    if (sessionStr) {
+      const session = JSON.parse(sessionStr);
+      if (session.accessToken) {
+        headers.set("Authorization", `Bearer ${session.accessToken}`);
+      }
+    }
+  } catch {
+    // ignore parse errors
+  }
+
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
+      headers,
       signal: controller.signal,
     });
   } catch {
