@@ -35,6 +35,11 @@ react(),
       port: parseInt(process.env.PORT || '3000'),
       strictPort: true,
       proxy: {
+        '/ws': {
+          target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:8080',
+          changeOrigin: true,
+          ws: true,
+        },
         '/api': {
           target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:8080',
           changeOrigin: true,

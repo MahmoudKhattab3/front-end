@@ -9,11 +9,11 @@ export const avatarUrls = {
 } as const;
 
 export const chats: Chat[] = [
-  { id: 1, name: "Maya Chen", avatar: avatarUrls.maya, message: "That sounds perfect!", time: "9:42 AM", unread: 2, online: true, pinned: true },
-  { id: 2, name: "Product team", initials: "PT", avatarColor: "#DAF3ED", message: "Alex: I shared the new screens", time: "9:18 AM", unread: 5, group: true, pinned: true },
-  { id: 3, name: "Noah Williams", avatar: avatarUrls.noah, message: "Photo", time: "Yesterday", online: true },
-  { id: 4, name: "Sofia Reyes", avatar: avatarUrls.sofia, message: "Can we catch up this week?", time: "Yesterday" },
-  { id: 5, name: "Design friends", initials: "DF", avatarColor: "#FDE9CF", message: "Lena: See you all there", time: "Monday", group: true },
-  { id: 6, name: "Ethan Brooks", avatar: avatarUrls.ethan, message: "Thanks for your help!", time: "Sunday" },
-  { id: 7, name: "Olivia Martin", avatar: avatarUrls.olivia, message: "Voice message · 0:24", time: "Sunday" },
+  { id: "1", name: "Maya Chen", avatar: avatarUrls.maya, message: "That sounds perfect!", time: "9:42 AM", unread: 2, online: true, pinned: true },
+  { id: "2", name: "Product team", initials: "PT", avatarColor: "#DAF3ED", message: "Alex: I shared the new screens", time: "9:18 AM", unread: 5, group: true, pinned: true },
+  { id: "3", name: "Noah Williams", avatar: avatarUrls.noah, message: "Photo", time: "Yesterday", online: true },
+  { id: "4", name: "Sofia Reyes", avatar: avatarUrls.sofia, message: "Can we catch up this week?", time: "Yesterday" },
+  { id: "5", name: "Design friends", initials: "DF", avatarColor: "#FDE9CF", message: "Lena: See you all there", time: "Monday", group: true },
+  { id: "6", name: "Ethan Brooks", avatar: avatarUrls.ethan, message: "Thanks for your help!", time: "Sunday" },
+  { id: "7", name: "Olivia Martin", avatar: avatarUrls.olivia, message: "Voice message · 0:24", time: "Sunday" },
 ];
